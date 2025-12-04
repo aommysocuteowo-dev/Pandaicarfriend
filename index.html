@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เขาคืออาหวังไหม? (The Ah-Wang Quiz)</title>
+    <style>
+        /* **************************************************** */
+        /* CSS Responsive Design */
+        /* **************************************************** */
+        :root {
+            --primary-color: #f44336; /* สีแดง (ความรัก) */
+            --secondary-color: #00bcd4; /* สีฟ้า (ความหวัง) */
+            --bg-color: #fffde7; /* พื้นหลังนวลๆ */
+            --text-color: #3e2723; /* สีน้ำตาลเข้ม */
+            --card-bg: #fff;
+            --button-bg: #ff6e40; /* ส้ม */
+            --button-hover: #e64a19;
+        }
+
+        body {
+            font-family: 'Sukhumvit Set', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color); 
+            color: var(--text-color);
+            user-select: none;
+            overflow-x: hidden;
+            padding: 10px;
+        }
+
+        #quiz-container {
+            width: 95vw; 
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            background-color: var(--card-bg);
+            border: 5px solid var(--primary-color);
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* **************************************************** */
+        /* HEADER AND QUESTIONS */
+        /* **************************************************** */
+        h1 {
+            color: var(--primary-color);
+            font-size: 7vw;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: var(--secondary-color);
+            font-size: 4vw;
+            margin-bottom: 20px;
+        }
+
+        #question-box {
+            min-height: 150px;
+            padding: 15px;
+            background-color: #ffccbc; /* สีอ่อน */
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: left;
+        }
+        
+        #question-text {
+            font-size: 4.5vw;
+            font-weight: bold;
+            line-height: 1.5;
+            color: var(--text-color);
+        }
+
+        /* **************************************************** */
+        /* CHOICES */
+        /* **************************************************** */
+        #choices-container {
+            display: flex;
+            flex-direction: column; 
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .choice-button {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--button-bg);
+            color: white;
+            font-size: 4vw;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px var(--button-hover);
+            font-weight: 500;
+        }
+        
+        /* **************************************************** */
+        /* RESULT SCREEN */
+        /* **************************************************** */
+        #result-screen {
+            display: none;
+            padding: 20px;
+        }
+        .result-title {
+            color: var(--primary-color);
+            font-size: 6vw;
+            margin-bottom: 10px;
+        }
+        .result-score {
+            font-size: 8vw;
+            color: var(--secondary-color);
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+        .result-description {
+            font-size: 4.5vw;
+            line-height: 1.6;
+            text-align: center;
+            color: var(--text-color);
+        }
+        .restart-button {
+            margin-top: 20px;
+            padding: 15px 30px;
+            font-size: 4.5vw;
+            background-color: var(--secondary-color);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            color: white;
+            box-shadow: 0 4px #00796b;
+        }
+
+        /* **************************************************** */
+        /* MEDIA QUERY: Desktop */
+        /* **************************************************** */
+        @media (min-width: 768px) {
+            h1 { font-size: 3em; }
+            h2 { font-size: 1.5em; }
+            #question-text { font-size: 1.5em; }
+            .choice-button { font-size: 1.2em; }
+            .result-title { font-size: 2.5em; }
+            .result-score { font-size: 3em; }
+            .result-description { font-size: 1.2em; }
+            .restart-button { font-size: 1.3em; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    
+    <div id="quiz-screen">
+        <h1>🔍 เขาคืออาหวังไหม?</h1>
+        <h2>วัดใจจากพฤติกรรมในชีวิตประจำวัน</h2>
+        <div id="question-box">
+            <div id="question-text">...</div>
+        </div>
+        <div id="choices-container">
+            </div>
+        <p>ข้อที่: <span id="current-question-number">1</span> / 7</p>
+    </div>
+
+    <div id="result-screen">
+        <h2 class="result-title">ผลลัพธ์ของอาหวัง</h2>
+        <div class="result-score" id="final-score">0 คะแนน</div>
+        <div class="result-description" id="result-interpretation">...</div>
+        <button class="restart-button" onclick="window.location.reload()">ลองทำนายใหม่</button>
+    </div>
+
+</div>
+
+<script>
+    let currentQuestionIndex = 0;
+    let score = 0;
+    const totalQuestions = 7; // ปรับเหลือ 7 ข้อ เน้นคุณภาพ
+
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionText = document.getElementById('question-text');
+    const choicesContainer = document.getElementById('choices-container');
+    const currentQuestionNumber = document.getElementById('current-question-number');
+    const finalScore = document.getElementById('final-score');
+    const resultInterpretation = document.getElementById('result-interpretation');
+
+    // **********************************************
+    // คำถามและตัวเลือก (อาหวัง = 5 คะแนน, เพื่อน = 1 คะแนน)
+    // **********************************************
+    const questions = [
+        {
+            q: "เมื่อคุณโพสต์สตอรี่ใน IG/Facebook เขาตอบสนองต่อสตอรี่คุณอย่างไร?",
+            choices: [
+                { text: "ไม่เคยดูเลย หรือดูแล้วไม่กดอะไรเลย (1 คะแนน)", value: 1 },
+                { text: "ดูบ้าง, ตอบกลับด้วยข้อความหรือ Emoji ทั่วไป (3 คะแนน)", value: 3 },
+                { text: "กด 'กดใจ' (Heart Reaction) หรือกดตอบกลับด้วยคำถาม/คำชมทุกครั้งที่คุณโพสต์ (5 คะแนน)", value: 5 }
+            ]
+        },
+        {
+            q: "เมื่อเขาเจอคุณในชีวิตจริงหรือกำลังเดินเล่นด้วยกัน เขาเคย 'ลูบหัว' คุณไหม?",
+            choices: [
+                { text: "ไม่เคยลูบหัว แต่เคยแกล้งตี/ผลักไหล่เหมือนเพื่อนทั่วไป (1 คะแนน)", value: 1 },
+                { text: "เคยลูบหัวแค่ครั้งเดียวและเป็นการทำแบบเล่นๆ (3 คะแนน)", value: 3 },
+                { text: "ลูบหัว/ขยี้หัวคุณบ่อยๆ ด้วยท่าทีอ่อนโยน หรือจับผมนานกว่าปกติ (5 คะแนน)", value: 5 }
+            ]
+        },
+        {
+            q: "เมื่อคุณถามเรื่องความสัมพันธ์ในอนาคต หรือคนในอุดมคติของเขา เขาจะ...",
+            choices: [
+                { text: "ตอบแบบติดตลก หรือบอกว่า 'ยังไม่สนใจใคร' (1 คะแนน)", value: 1 },
+                { text: "อธิบายสเปคโดยรวม แต่ไม่ระบุชื่อ (3 คะแนน)", value: 3 },
+                { text: "อธิบายสเปคที่ตรงกับคุณมาก หรือบอกว่า 'ตอนนี้สนใจคนที่อยู่ใกล้ๆ' (5 คะแนน)", value: 5 }
+            ]
+        },
+        {
+            q: "เวลาที่เขาโพสต์รูปในโซเชียล มีรูปคุณปรากฏอยู่ด้วยไหม?",
+            choices: [
+                { text: "ไม่เคยมีรูปคุณเลย มีแต่รูปเขาเอง หรือรูปกิจกรรมกลุ่มใหญ่ (1 คะแนน)", value: 1 },
+                { text: "มีรูปรวมกลุ่มที่คุณอยู่ด้วย แต่ไม่ค่อยแท็กคุณ (3 คะแนน)", value: 3 },
+                { text: "โพสต์รูปคู่คุณสองคน หรือมีรูปคุณเป็นจุดเด่น แม้กระทั่งในรูปเดี่ยวของเขา (5 คะแนน)", value: 5 }
+            ]
+        },
+        {
+            q: "เขาปฏิบัติต่อคุณแตกต่างจากเพื่อนคนอื่นในกลุ่มอย่างไร?",
+            choices: [
+                { text: "ปฏิบัติเหมือนเพื่อนคนอื่นๆ ในกลุ่ม ไม่ได้มีอะไรพิเศษ (1 คะแนน)", value: 1 },
+                { text: "ให้ความช่วยเหลือหรือใส่ใจคุณมากกว่าคนอื่นเล็กน้อย (3 คะแนน)", value: 3 },
+                { text: "กันเพื่อนคนอื่นออกไปเมื่อคุยกับคุณ, ห่วงใยคุณเป็นพิเศษ, หรือเรียกคุณด้วยชื่อเรียกเฉพาะ (5 คะแนน)", value: 5 }
+            ]
+        },
+        {
+            q: "เมื่อเขาอยู่กับคุณ เขาเคยเปิดเผยจุดอ่อนหรือเรื่องที่ทำให้เขากังวลมากที่สุดไหม?",
+            choices: [
+                { text: "ไม่เคยเปิดเผยเรื่องส่วนตัวที่ลึกซึ้ง (1 คะแนน)", value: 1 },
+                { text: "เปิดเผยเรื่องทั่วไปที่คนอื่นก็รู้ได้ (3 คะแนน)", value: 3 },
+                { text: "เปิดเผยความรู้สึกที่อ่อนแอที่สุด, ความกลัว, หรือความฝันที่ไม่มีใครรู้มาก่อน (5 คะแนน)", value: 5 }
+            ]
+        },
+        {
+            q: "เวลาที่คุณป่วยหรือมีปัญหา เขาจะ...",
+            choices: [
+                { text: "ส่งข้อความให้กำลังใจตามปกติ (1 คะแนน)", value: 1 },
+                { text: "เสนอให้ความช่วยเหลือ แต่ไม่ได้ลงมือทำทันที (3 คะแนน)", value: 3 },
+                { text: "มาหาคุณทันที, ซื้อของมาให้, หรือโทรเช็คอาการตลอดทั้งวัน (5 คะแนน)", value: 5 }
+            ]
+        }
+    ];
+
+    function loadQuestion() {
+        if (currentQuestionIndex >= totalQuestions) {
+            showResult();
+            return;
+        }
+
+        const q = questions[currentQuestionIndex];
+        
+        // Update display
+        currentQuestionNumber.textContent = currentQuestionIndex + 1;
+        questionText.textContent = `${q.q}`;
+        choicesContainer.innerHTML = '';
+
+        // Create buttons for choices
+        q.choices.forEach(choice => {
+            const button = document.createElement('button');
+            button.className = 'choice-button';
+            button.textContent = choice.text;
+            button.onclick = () => selectAnswer(choice.value);
+            choicesContainer.appendChild(button);
+        });
+    }
+
+    function selectAnswer(value) {
+        score += value;
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+
+    function showResult() {
+        quizScreen.style.display = 'none';
+        resultScreen.style.display = 'block';
+
+        const maxScore = totalQuestions * 5; // 7 * 5 = 35
+        finalScore.textContent = `${score} / ${maxScore} คะแนน`;
+        
+        let interpretationText = "";
+
+        if (score >= 30) {
+            interpretationText = "💖 **YES! เขาคืออาหวังตัวจริง! (30 - 35 คะแนน)**: คะแนนสูงมาก! พฤติกรรมของเขาไม่ได้เรียกว่า 'เพื่อน' อีกต่อไปแล้ว! การกดใจสตอรี่ การลูบหัว และความใส่ใจเกินเบอร์ทั้งหมดนี้บ่งบอกว่าเขาต้องการขยับความสัมพันธ์อย่างชัดเจน คุณรออะไรอยู่ล่ะ? ถึงเวลาเปิดใจแล้ว!";
+        } else if (score >= 18) {
+            interpretationText = "🌟 **มีความเป็นอาหวังสูง! (18 - 29 คะแนน)**: มีสัญญาณเชิงบวกมากมาย! พฤติกรรมของเขาเกินกว่าเพื่อนไปแล้วหลายครั้ง แต่ยังมีความลังเลอยู่ ลองให้คำตอบที่ชัดเจนหรือปฏิกิริยาที่น่ารักกลับไป เขาอาจจะกล้าสารภาพรักมากขึ้น!";
+        } else {
+            interpretationText = "🥲 **Friend Zone หวานๆ (7 - 17 คะแนน)**: คะแนนค่อนข้างต่ำ สัญญาณที่เห็นส่วนใหญ่อาจเป็นเพียงความเป็นมิตรที่จริงใจในฐานะเพื่อนสนิท หากคุณอยากให้เขาเป็น 'อาหวัง' มากกว่านี้ คุณอาจจะต้องเป็นฝ่ายรุก (Flirt) มากขึ้นเพื่อดูปฏิกิริยาของเขาครับ";
+        }
+        
+        resultInterpretation.innerHTML = interpretationText;
+    }
+
+    // Start the quiz
+    loadQuestion();
+</script>
+
+</body>
+</html>
